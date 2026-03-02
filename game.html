@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mr Mouj Color Trading</title>
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial;
+            background: #111;
+            color: white;
+        }
+        input, button {
+            padding: 8px;
+            margin: 5px;
+            font-size: 16px;
+        }
+        .red { background: red; color: white; border: none; }
+        .green { background: green; color: white; border: none; }
+        .box { margin-top: 15px; }
+        #gameSection { display: none; }
+        #history { margin-top: 15px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<h1>Mr Mouj Color Trading</h1>
+
+<!-- Login Section -->
+<div id="loginSection">
+    <input type="text" id="username" placeholder="Enter Username">
+    <button onclick="login()">Login</button>
+</div>
+
+<!-- Game Section -->
+<div id="gameSection">
+    <h3>Welcome, <span id="userDisplay"></span></h3>
+    <h2>Balance: ₹<span id="balance">1000</span></h2>
+
+    <div class="box">
+        <input type="number" id="betAmount" placeholder="Bet Amount">
+    </div>
+
+    <div class="box">
+        <button class="red" onclick="startGame('Red')">Red</button>
+        <button class="green" onclick="startGame('Green')">Green</button>
+    </div>
+
+    <h3>Timer: <span id="timer">5</span></h3>
+
+    <div id="result"></div>
+    <div id="history"></div>
+
+    <button onclick="logout()">Logout</button>
+</div>
+
+<script>
+let balance = 1000;
+let timerInterval;
+let historyData = [];
+
+function login() {
+    let user = document.getElementById("username").value;
+    if (user === "") {
+        alert("Enter username!");
+        return;
+    }
+
+    localStorage.setItem("username", user);
+
+    if(localStorage.getItem("balance")){
+        balance = parseInt(localStorage.getItem("balance"));
+    }
+
+    document.getElementById("userDisplay").innerText = user;
+    document.getElementById("balance").innerText = balance;
+
+    document.getElementById("loginSection").style.display = "none";
+    document.getElementById("gameSection").style.display = "block";
+}
+
+function logout() {
+    localStorage.removeItem("username");
+    location.reload();
+}
+
+function startGame(choice) {
+    let bet = parseInt(document.getElementById("betAmount").value);
+
+    if (!bet || bet <= 0) {
+        alert("Enter valid bet!");
+        return;
+    }
+
+    if (bet > balance) {
+        alert("Not enough balance!");
+        return;
+    }
+
+    let timeLeft = 5;
+    document.getElementById("timer").innerText = timeLeft;
+
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer").innerText = timeLeft;
+
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            showResult(choice, bet);
+        }
+    }, 1000);
+}
+
+function showResult(choice, bet) {
+    let colors = ['Red', 'Green'];
+    let randomColor = colors[Math.floor(Math.random() * colors.length)];
+
+    if (choice === randomColor) {
+        balance += bet;
+        resultText = "WIN ✅ (" + randomColor + ")";
+    } else {
+        balance -= bet;
+        resultText = "LOSE ❌ (" + randomColor + ")";
+    }
+
+    localStorage.setItem("balance", balance);
+    document.getElementById("balance").innerText = balance;
+
+    historyData.unshift(resultText);
+    document.getElementById("history").innerHTML =
+        "<b>History:</b><br>" + historyData.slice(0,5).join("<br>");
+
+    document.getElementById("result").innerHTML = resultText;
+}
+</script>
+
+</body>
+</html>
